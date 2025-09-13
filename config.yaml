@@ -1,0 +1,169 @@
+# Security Scanner Configuration
+# By default, all plugins are disabled for security and to avoid unnecessary network requests
+# Enable only the plugins you want to use by setting enabled: true
+
+scanner:
+  mode: "passive"        # passive or active
+  timeout: 30           # Request timeout in seconds (1-300)
+  threads: 10           # Number of concurrent threads (1-100)
+  wordlist: ""          # Path to wordlist file for directory brute-forcing
+  verbose: false        # Enable verbose output
+
+plugins:
+  # Security headers validation (HSTS, CSP, X-Frame-Options, etc.)
+  headers:
+    enabled: true
+
+  # TLS/SSL configuration checks (certificates, ciphers, protocols)
+  tls:
+    enabled: true
+
+  # Cookie security validation (Secure, HttpOnly, SameSite flags)
+  cookies:
+    enabled: true
+
+  # Authentication and session management checks
+  auth:
+    enabled: true
+    # Customizable admin and auth endpoint paths
+    admin_paths:
+      - "/admin"
+      - "/administrator" 
+      - "/admin.php"
+      - "/admin/login"
+      - "/admin/index.php"
+      - "/wp-admin"
+      - "/wp-login.php"
+      - "/phpmyadmin"
+      - "/adminer.php"
+      - "/manager"
+      - "/management"
+      - "/dashboard"
+      - "/control"
+      - "/cpanel"
+      - "/backend"
+      - "/backoffice"
+      - "/secure"
+      - "/private"
+      - "/login"
+      - "/signin"
+      - "/auth"
+      - "/authentication"
+      - "/logon"
+      - "/signup"
+      - "/register"
+      - "/registration"
+      - "/join"
+      - "/api/admin"
+      - "/api/auth"
+      - "/api/login"
+      - "/api/users"
+      - "/console"
+      - "/debug"
+      - "/dev"
+      - "/development"
+      - "/test"
+    auth_paths:
+      - "/login"
+      - "/signin" 
+      - "/auth"
+      - "/authentication"
+      - "/logon"
+      - "/signup"
+      - "/register"
+      - "/registration"
+      - "/join"
+      - "/logout"
+      - "/signout"
+      - "/exit"
+      - "/disconnect"
+      - "/forgot"
+      - "/reset"
+      - "/recovery"
+      - "/password"
+      - "/profile"
+      - "/account"
+      - "/settings"
+      - "/preferences"
+
+  # SQL injection detection
+  sqli:
+    enabled: true
+    payload_limit: 10           # Maximum number of payloads to test per parameter (1-50)
+    skip_time_based_url: true   # Skip time-based payloads for URL parameters (faster)
+    custom_payloads: []         # Add custom SQL injection payloads
+
+  # Cross-Site Scripting (XSS) detection
+  xss:
+    enabled: true
+    payload_limit: 15           # Maximum number of payloads to test per parameter (1-50)
+    skip_time_based_url: false  # XSS doesn't use time-based detection
+    custom_payloads: []         # Add custom XSS payloads
+
+  # Command injection detection
+  cmdi:
+    enabled: true
+    payload_limit: 10           # Maximum number of payloads to test per parameter (1-50)
+    skip_time_based_url: true   # Skip time-based payloads for URL parameters
+    custom_payloads: []         # Add custom command injection payloads
+
+  # Server-Side Template Injection (SSTI) detection
+  template:
+    enabled: true
+    payload_limit: 8            # Maximum number of payloads to test per parameter (1-50)
+    skip_time_based_url: true   # Skip time-based payloads for URL parameters
+    custom_payloads: []         # Add custom template injection payloads
+
+  # CORS misconfiguration detection
+  cors:
+    enabled: true
+    # Customizable test origins for CORS validation
+    test_origins:
+      - "https://evil.com"
+      - "http://evil.com"
+      - "null"
+      - "https://localhost"
+      - "https://127.0.0.1"
+      - "file://"
+
+  # File and directory exposure detection
+  file_exposure:
+    enabled: true
+    skip_low_severity: false    # Skip low severity findings (faster scanning)
+    custom_paths: []            # Add custom sensitive file paths to check
+    # Note: Default paths include .git/, .env, backup files, config files, etc.
+
+  # Open redirect vulnerability detection  
+  open_redirect:
+    enabled: true
+    payload_limit: 10           # Maximum number of payloads to test per parameter (1-50)
+    skip_javascript: true       # Skip JavaScript URL payloads (safer)
+    # Customizable test domains for redirect validation
+    test_domains:
+      - "evil.com"
+      - "google.com" 
+      - "127.0.0.1"
+
+# Example: Enable only basic security checks
+# plugins:
+#   headers:
+#     enabled: true
+#   tls:
+#     enabled: true
+#   cookies:
+#     enabled: true
+
+# Example: Enable all injection testing (active mode recommended)
+# scanner:
+#   mode: "active"
+# plugins:
+#   sqli:
+#     enabled: true
+#     payload_limit: 5
+#   xss:
+#     enabled: true
+#     payload_limit: 10
+#   cmdi:
+#     enabled: true
+#   template:
+#     enabled: true

@@ -1,0 +1,55 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: security-scan-cronjob
+  labels:
+    app: security-scanner
+    scan-type: scheduled
+spec:
+  schedule: "0 2 * * *"  # Daily at 2 AM UTC
+  timeZone: "UTC"
+  concurrencyPolicy: Forbid  # Don't allow concurrent runs
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  startingDeadlineSeconds: 300  # If job misses scheduled time by 5 minutes, skip
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: security-scanner
+            scan-type: scheduled
+        spec:
+          containers:
+          - name: scanner
+            image: security-scanner:latest
+            imagePullPolicy: IfNotPresent
+            args:
+              - "https://your-app.example.com"
+              - "--mode"
+              - "active"
+              - "--json-output"
+              - "--threads"
+              - "5"
+              - "--timeout"
+              - "60"
+            resources:
+              requests:
+                memory: "128Mi"
+                cpu: "100m"
+              limits:
+                memory: "512Mi"
+                cpu: "1000m"
+            env:
+            - name: SCAN_TARGET
+              value: "https://your-app.example.com"
+            # Send logs to stdout for centralized logging
+            volumeMounts:
+            - name: scan-results
+              mountPath: /tmp/results
+          restartPolicy: OnFailure
+          volumes:
+          - name: scan-results
+            emptyDir: {}
+      backoffLimit: 1
+      activeDeadlineSeconds: 600  # 10 minute timeout

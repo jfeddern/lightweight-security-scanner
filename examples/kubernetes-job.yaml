@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: security-scan-job
+  labels:
+    app: security-scanner
+    scan-type: adhoc
+spec:
+  template:
+    metadata:
+      labels:
+        app: security-scanner
+    spec:
+      containers:
+      - name: scanner
+        image: security-scanner:latest
+        imagePullPolicy: IfNotPresent
+        args: 
+          - "https://your-app.example.com"
+          - "--mode"
+          - "active"
+          - "--json-output"
+          - "--verbose"
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "500m"
+        env:
+        - name: SCAN_TARGET
+          value: "https://your-app.example.com"
+        # Optional: Mount custom wordlist
+        # volumeMounts:
+        # - name: wordlist-volume
+        #   mountPath: /app/wordlist.txt
+        #   subPath: wordlist.txt
+      restartPolicy: Never
+      # Optional: Custom wordlist volume
+      # volumes:
+      # - name: wordlist-volume
+      #   configMap:
+      #     name: wordlist-config
+  backoffLimit: 2
+  activeDeadlineSeconds: 300  # 5 minute timeout
